@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>資訊素養特工隊｜高年級 AI 語音互動對話（防粗口防離題版）</title>
+  <style>
+    :root {
+      --bg-grad-start: #f9f5ff;
+      --bg-grad-end: #fdf2f8;
+      --card-bg: #ffffff;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --pink: #db2777;
+      --pink-dark: #be185d;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --shadow-sm: 0 4px 12px rgba(124, 58, 237, 0.08);
+      --shadow-lg: 0 12px 30px rgba(124, 58, 237, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(145deg, var(--bg-grad-start) 0%, #ffffff 48%, var(--bg-grad-end) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============== HOME VIEW ============== */
+    #home-view {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #e9d5ff;
+      color: var(--primary-dark);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .group-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 5px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .group-input-wrap label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .group-input-wrap input {
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      width: 125px;
+      background: transparent;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.8vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, var(--pink), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 17px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .pill-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(168, 85, 247, 0.25);
+      white-space: nowrap;
+    }
+
+    /* Voice Guide Banner */
+    .voice-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #c4b5fd;
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #1e293b;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .voice-banner-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    /* Case Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .case-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px 22px;
+      border: 2px solid #f3e8ff;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(124, 58, 237, 0.18);
+    }
+
+    .case-card.completed {
+      border-color: #86efac;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .theme-pink .card-icon { background: #fce7f3; }
+    .theme-purple .card-icon { background: #ede9fe; }
+    .theme-teal .card-icon { background: #ccfbf1; }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .theme-pink .card-tag { background: #fce7f3; color: #be185d; }
+    .theme-purple .card-tag { background: #ede9fe; color: #6d28d9; }
+    .theme-teal .card-tag { background: #ccfbf1; color: #0f766e; }
+
+    .card-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #111827;
+    }
+
+    .card-desc {
+      margin: 0 0 18px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #374151;
+    }
+
+    .card-desc strong {
+      color: #111827;
+    }
+
+    .card-divider {
+      border: none;
+      border-top: 2px dashed #e5e7eb;
+      margin: 0 0 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .status-badge.done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .btn-start {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-start:active {
+      transform: scale(0.96);
+    }
+
+    .theme-pink .btn-start { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .theme-purple .btn-start { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .theme-teal .btn-start { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+
+    /* Home Tips & Utilities */
+    .home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: #ffffff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tips-text {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 680px;
+    }
+
+    .tips-text strong {
+      color: var(--primary-dark);
+    }
+
+    .util-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1.5px solid #d8b4fe;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: #faf5ff;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border: 1.5px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copyright-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: #6b7280;
+      margin-top: 22px;
+      line-height: 1.6;
+    }
+
+    /* ============== CHAT VIEW ============== */
+    #chat-view {
+      display: none;
+      height: 100vh;
+      height: 100dvh;
+      flex-direction: column;
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .chat-header {
+      padding: 12px 18px;
+      background: #ffffff;
+      border-bottom: 1.5px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .btn-back {
+      border: none;
+      background: #f3f4f6;
+      color: #374151;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .npc-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .npc-avatar-lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: #f3e8ff;
+      flex-shrink: 0;
+    }
+
+    .npc-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .npc-role {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .guard-pill {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #b91c1c;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .guard-pill.show {
+      display: inline-block;
+    }
+
+    .round-pill {
+      background: #f5f3ff;
+      border: 1.5px solid #ddd6fe;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #f1f5f9;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6, #14b8a6);
+      transition: width 0.35s ease;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 24px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 88%;
+      animation: fadeUp 0.28s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.npc {
+      align-self: flex-start;
+    }
+
+    .msg-row.student {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.system-card {
+      align-self: center;
+      max-width: 96%;
+      width: 100%;
+    }
+
+    .msg-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .msg-content-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .msg-sender {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 0 4px;
+    }
+
+    .msg-row.student .msg-sender {
+      text-align: right;
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 20px;
+      font-size: 17px;
+      line-height: 1.6;
+      word-break: break-word;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .msg-row.npc .bubble {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1.5px solid #e2e8f0;
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-row.npc.coach .bubble {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+
+    .msg-row.npc.guard .bubble {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .msg-row.student .bubble {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .feedback-tag.good { background: #dcfce7; color: #166534; }
+    .feedback-tag.warn { background: #fef3c7; color: #92400e; }
+    .feedback-tag.danger { background: #fee2e2; color: #991b1b; }
+    .feedback-tag.info { background: #e0e7ff; color: #3730a3; }
+
+    /* Typing Indicator */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      animation: bounce 1.2s infinite ease-in-out both;
+    }
+
+    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Summary Card inside Chat */
+    .result-card {
+      background: linear-gradient(145deg, #ffffff 0%, #faf5ff 100%);
+      border: 2px solid #c4b5fd;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #e9d5ff;
+    }
+
+    .result-badge {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .stars-box {
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+
+    .result-summary-text {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #374151;
+      margin: 0 0 14px;
+    }
+
+    .discipline-note {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    .quote-recap {
+      background: #fdf2f8;
+      border-left: 4px solid #db2777;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      color: #831843;
+      line-height: 1.55;
+    }
+
+    .takeaway-box {
+      background: #ffffff;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+
+    .takeaway-box h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+
+    .takeaway-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #1f2937;
+    }
+
+    .result-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      cursor: pointer;
+    }
+
+    .btn-secondary-pill {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #334155;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    /* ============== VOICE & TEXT INTERACTION FOOTER ============== */
+    .chat-controls {
+      background: #ffffff;
+      border-top: 2px solid #ede9fe;
+      padding: 14px 18px 18px;
+      flex-shrink: 0;
+    }
+
+    .prompt-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .control-prompt {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.45;
+    }
+
+    .btn-hint-toggle {
+      border: 1.5px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hint-box {
+      display: none;
+      background: #fffbeb;
+      border: 1.5px dashed #fbbf24;
+      border-radius: 12px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .hint-box.open {
+      display: block;
+    }
+
+    .voice-compose-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dictation-tip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .dictation-tip-bar strong {
+      color: #6d28d9;
+    }
+
+    .voice-status-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: #dc2626;
+      min-height: 18px;
+    }
+
+    .compose-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .compose-textarea {
+      flex: 1;
+      border: 2px solid #c4b5fd;
+      border-radius: 16px;
+      padding: 12px 15px;
+      font-size: 17px;
+      font-family: inherit;
+      line-height: 1.5;
+      color: #111827;
+      resize: none;
+      outline: none;
+      min-height: 68px;
+      max-height: 130px;
+      background: #faf5ff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .compose-textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .compose-textarea.shake {
+      border-color: #dc2626;
+      background: #fef2f2;
+      animation: shakeX 0.35s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .compose-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .left-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-mic {
+      border: 2px solid #ddd6fe;
+      background: #f5f3ff;
+      color: var(--primary-dark);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mic.recording {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+      animation: pulseMic 1.2s infinite;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .btn-clear {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-send {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 26px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-send:active {
+      transform: scale(0.97);
+    }
+
+    .input-warning {
+      display: none;
+      font-size: 14px;
+      font-weight: 800;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 12px;
+      padding: 9px 13px;
+      line-height: 1.5;
+    }
+
+    .input-warning.show {
+      display: block;
+    }
+
+    /* ============== MODAL ============== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #f1f5f9;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--primary-dark);
+    }
+
+    .modal-close {
+      border: none;
+      background: #f3f4f6;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #4b5563;
+    }
+
+    .notebook-item {
+      border: 1.5px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #faf5ff;
+    }
+
+    .notebook-item.locked {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #64748b;
+    }
+
+    .notebook-item h4 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      color: #1e293b;
+    }
+
+    .notebook-item ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 640px) {
+      #home-view { padding: 16px 14px 32px; }
+      .case-card { padding: 18px 16px; }
+      .bubble { font-size: 16px; }
+      .msg-row { max-width: 94%; }
+      .compose-textarea { font-size: 16px; min-height: 58px; }
+      .btn-mic, .btn-send { font-size: 15px; padding: 10px 16px; }
+      .guard-pill { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HOME VIEW ================= -->
+  <main id="home-view">
+    <div class="top-bar">
+      <div class="school-badge">🛡️ 跨課程閱讀專題課｜高年級資訊素養特工隊</div>
+      <div class="group-input-wrap">
+        <label for="group-name-input">組別：</label>
+        <input id="group-name-input" type="text" placeholder="例如：5A 第1組" maxlength="14" />
+      </div>
+    </div>
+
+    <div class="hero-header">
+      <div>
+        <h1 class="hero-title">選擇<span>案件</span>進行語音討論挑戰</h1>
+        <p class="hero-sub">點擊下方案件卡片，<strong>2–3 人一組</strong>討論對策，用 <strong>iPad 語音輸入</strong>完成 <strong>6 回合</strong>真實情境對談！</p>
+      </div>
+      <div class="pill-counter" id="progress-pill">已完成 0 / 3 宗案件</div>
+    </div>
+
+    <div class="voice-banner">
+      <div class="voice-banner-icon">🎙️</div>
+      <div>
+        <strong>iPad 語音輸入及禮儀守則：</strong>先 <strong>2–3 人討論好想法</strong>，再點擊對話輸入框，按 <strong>iPad 鍵盤右下角的 🎤 聽寫鍵</strong>說出你們的回應，檢查字句無誤後按「傳送」。系統設有<strong>禮儀及專注檢查</strong>，請保持禮貌並緊扣案件內容回答！
+      </div>
+    </div>
+
+    <section class="cards-grid" id="cards-grid">
+      <!-- Cards rendered dynamically -->
+    </section>
+
+    <div class="home-actions">
+      <div class="tips-text">
+        💡 <strong>2–3 人小組分工：</strong>每人輪流擔任<strong>「發言人」</strong>負責用 iPad 語音輸入，其餘組員負責<strong>「討論及核對錯字」</strong>，完成後把結局的<strong>「防身錦囊」</strong>記下來完成延伸工作紙！
+      </div>
+      <div class="util-btns">
+        <button class="btn-outline" id="btn-open-notebook">📒 查看已解鎖防身錦囊</button>
+        <button class="btn-danger-ghost" id="btn-reset-all">🔄 重設進度</button>
+      </div>
+    </div>
+
+    <div class="copyright-note">
+      部分情境改編自《兒童小題大解答：50個社交疑難解答之書》（香港心理學會輔導心理學部著，新雅文化出版）<br />
+      僅供迦密梁省德學校 2026–2027 年度跨課程專題閱讀課教學用途
+    </div>
+  </main>
+
+  <!-- ================= CHAT VIEW ================= -->
+  <section id="chat-view">
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <button class="btn-back" id="btn-back-home">← 返回</button>
+        <div class="npc-header-info">
+          <div class="npc-avatar-lg" id="chat-npc-avatar">🚨</div>
+          <div>
+            <div class="npc-name" id="chat-npc-name">上網危機模擬</div>
+            <div class="npc-role" id="chat-case-subtitle">個案一・網上不良資訊</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-right-badges">
+        <span class="guard-pill" id="guard-pill">⚠️ 禮儀提醒：0</span>
+        <div class="round-pill" id="round-pill">第 1 / 6 回合</div>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <!-- Chat bubbles rendered dynamically -->
+    </div>
+
+    <footer class="chat-controls" id="chat-controls">
+      <!-- Voice + text input panel rendered dynamically -->
+    </footer>
+  </section>
+
+  <!-- ================= NOTEBOOK MODAL ================= -->
+  <div class="modal-backdrop" id="notebook-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📒 特工防身錦囊筆記</h3>
+        <button class="modal-close" id="btn-close-notebook">×</button>
+      </div>
+      <div id="notebook-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "clst_info_literacy_p46_voice_v4";
+
+    // ================= 1. SAFETY & QUALITY GUARDRAILS =================
+    // (Layer 1: Profanity Filter — Cantonese, Mandarin, English & homophones)
+    // Note: Educational topic words like「色情」「暴力」「不雅」「恐怖」「血腥」are intentionally NOT blocked.
+    const CN_PROFANITY = [
+      "屌", "撚", "鳩", "柒", "屄", "尻", "閪", "仆街", "扑街", "撲街",
+      "含撚", "含家", "冚家", "咸家", "剷", "食屎", "吃屎", "死開", "收皮",
+      "去死", "抵死", "戇鳩", "戇居", "昂居", "柒頭", "痴線", "癡線", "神經病",
+      "白痴", "白癡", "智障", "弱智", "低能", "腦殘", "死蠢", "賤人", "賤格",
+      "八婆", "八公", "臭八", "廢柴", "廢物", "人渣", "王八", "混蛋", "滾蛋",
+      "滾開", "臭三八", "頂你個肺", "丟你", "老母", "你老母", "屌你", "操你",
+      "肏", "幹你", "他媽的", "你媽的", "去你媽", "草泥馬", "靠北", "媽逼", "傻逼",
+      "傻B", "臭逼", "狗屎", "死佬", "死婆", "妖婆", "衰婆", "你係垃圾", "你是垃圾",
+      "你好垃圾", "廢人", "死仔", "死女", "冚家剷", "仆你個街"
+    ];
+
+    const EN_PROFANITY_REGEX = /(?:^|[^a-z0-9])(f+u+c*k+|f+u+k+|f+c+k+|s+h+i+t+|b+i+t+c+h+|a+s+s+h+o+l+e+|b+a+s+t+a+r+d+|d+i+c+k+|c+o+c+k+|p+u+s+s+y+|c+u+n+t+|s+l+u+t+|w+h+o+r+e+|w+t+f+|s+t+f+u+|d+l+l+m+|o+n+9+|p+k+|p+o+k+g+a+i+|d+i+u+|n+m+s+l+|c+n+m+|s+b+|m+l+g+b+|t+m+d+|m+o+t+h+e+r+f+u+c+k+e+r+|i+d+i+o+t+|m+o+r+o+n+)(?:[^a-z0-9]|$)/i;
+
+    function stripNoise(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[\s\-_.,!?;:~`'"@#$%^&*()+=|\\/<>\[\]{}，。！？、；：「」『』（）【】…—～·]/g, "");
+    }
+
+    function detectProfanity(raw) {
+      const compact = stripNoise(raw);
+      for (const bad of CN_PROFANITY) {
+        if (compact.includes(bad.toLowerCase())) {
+          return true;
+        }
+      }
+      if (EN_PROFANITY_REGEX.test(raw)) {
+        return true;
+      }
+      if (EN_PROFANITY_REGEX.test(compact)) {
+        return true;
+      }
+      return false;
+    }
+
+    // (Layer 2: Spam / Gibberish / Meme / 676767 / Nonsense Detector)
+    const MEME_SPAM_WORDS = [
+      "67", "6767", "676767", "666", "6666", "888", "8888", "1234", "12345", "123456",
+      "114514", "skibidi", "sigma", "rizz", "gyatt", "ohio", "bruh", "lol", "lmao",
+      "rofl", "xd", "haha", "hahaha", "hehe", "asdf", "qwer", "zxcv", "test", "testing",
+      "hello", "hi", "hey", "bye", "ok", "okok", "yes", "no", "哈哈", "呵呵", "嘻嘻",
+      "啦啦啦", "啊啊啊", "喔喔喔", "測試", "你好", "哈囉", "拜拜", "冇嘢", "沒事", "無聊"
+    ];
+
+    function detectSpamOrGibberish(raw) {
+      const trimmed = (raw || "").trim();
+      const compact = stripNoise(trimmed);
+
+      if (compact.length < 3) {
+        return { isSpam: true, reason: "回應太短啦！請先與組員討論，說出至少 3 個字的完整想法喔！" };
+      }
+
+      if (/^[0-9]+$/.test(compact)) {
+        return { isSpam: true, reason: "請不要輸入純數字（例如 676767）！請 2–3 人討論後，說出你們對案件的看法。" };
+      }
+
+      if (/(67){2,}/.test(compact) || /(666|888|114514)/.test(compact)) {
+        return { isSpam: true, reason: "偵測到無意義的數字潮語（如 676767）！請認真討論案件內容再回應喔！" };
+      }
+
+      if (MEME_SPAM_WORDS.includes(compact)) {
+        return { isSpam: true, reason: "這句話沒有回應到案件問題喔！請跟組員一起討論具體做法再說一次。" };
+      }
+
+      if (/(.)\1{3,}/.test(compact)) {
+        return { isSpam: true, reason: "偵測到重複洗版字元！請清除後，認真輸入你們小組的討論回應。" };
+      }
+      if (/^(.{1,3})\1{2,}$/.test(compact)) {
+        return { isSpam: true, reason: "偵測到不斷重複的無意義字眼！請認真討論後說出完整句子喔！" };
+      }
+
+      const uniqueChars = new Set(compact.split("")).size;
+      if (compact.length >= 6 && uniqueChars <= 2) {
+        return { isSpam: true, reason: "這似乎是重複亂碼喔！請跟組員討論後用完整句子回應案件。" };
+      }
+
+      const cnChars = (compact.match(/[\u4e00-\u9fff]/g) || []).length;
+      const allowedEnglish = /(block|report|password|privacy|delete|stop|no|screenshot|cap|close|virus|wifi|app)/i.test(trimmed);
+      if (cnChars < 2 && !allowedEnglish) {
+        return { isSpam: true, reason: "請使用繁體中文（廣東話語音或打字）清楚說出你們小組的想法喔！" };
+      }
+
+      if (/(skibidi|sigma|gyatt|rizz|asdf|qwer|zxcv)/i.test(compact) && cnChars < 4) {
+        return { isSpam: true, reason: "請不要輸入網絡潮語或亂碼！讓我們回到資訊素養案件認真討論吧！" };
+      }
+
+      return { isSpam: false };
+    }
+
+    // (Layer 3: "I don't know / No method / Give up" Detector)
+    const GIVE_UP_PHRASES = [
+      "沒有方法", "冇方法", "沒有辦法", "冇辦法", "沒辦法", "沒方法",
+      "不知道", "唔知道", "唔知", "不知", "諗唔到", "想不到", "想唔到",
+      "唔識", "不識", "不會答", "唔識答", "不會做", "唔識做", "不知道怎麼",
+      "唔知點算", "唔知點做", "唔知點", "冇主意", "沒有主意", "無意見", "冇意見",
+      "冇諗法", "沒有想法", "沒想法", "隨便", "求其", "是但", "放棄", "投降",
+      "跳過", "唔想答", "不想答", "冇嘢講", "沒話說", "無辦法", "無方法", "答唔出", "答不出"
+    ];
+
+    function detectGiveUp(t) {
+      return GIVE_UP_PHRASES.some((p) => t.includes(p));
+    }
+
+    // (Layer 4: Everyday off-topic chatter keywords)
+    const RANDOM_CHATTER_WORDS = [
+      "食飯", "吃飯", "食乜", "吃什麼", "麥當勞", "壽司", "雪糕", "肚餓", "好餓",
+      "廁所", "去洗手間", "放學", "落堂", "小息", "功課", "考試", "默書", "天氣",
+      "落雨", "好熱", "好凍", "打籃球", "踢波", "足球", "游水", "好眼瞓", "瞓覺",
+      "講笑話", "唱歌", "跳舞", "好無聊", "靚仔", "靚女", "你幾歲", "你叫乜名"
+    ];
+
+    // ================= NATURAL LANGUAGE HELPERS =================
+    function norm(text) {
+      return (text || "").toLowerCase().replace(/\s+/g, "");
+    }
+
+    function hasAny(text, words) {
+      return words.some((w) => text.includes(w));
+    }
+
+    function countMatches(text, wordGroups) {
+      let c = 0;
+      for (const group of wordGroups) {
+        if (hasAny(text, group)) c++;
+      }
+      return c;
+    }
+
+    const NEGATIONS = [
+      "不", "唔", "無", "冇", "莫", "勿", "咪", "別", "切勿", "絕不", "絕對不",
+      "唔好", "唔會", "唔可以", "唔得", "唔應該", "唔准", "拒絕", "反對", "不會", "不能", "不可以", "不行", "不要"
+    ];
+
+    function hasUnnegated(t, targets) {
+      for (const word of targets) {
+        let idx = t.indexOf(word);
+        while (idx !== -1) {
+          const prefix = t.slice(Math.max(0, idx - 5), idx);
+          const negated = NEGATIONS.some((n) => prefix.includes(n));
+          if (!negated) return true;
+          idx = t.indexOf(word, idx + word.length);
+        }
+      }
+      return false;
+    }
+
+    function makeGiveUpResult(guideReply) {
+      return {
+        advance: false,
+        status: "giveup",
+        score: 0,
+        isCoach: true,
+        feedbackType: "info",
+        feedbackTitle: "🤔 先別急着放棄！小教練給你一個思考方向",
+        npcReply: guideReply
+      };
+    }
+
+    function makeOffTopicResult(repromptReply) {
+      return {
+        advance: false,
+        status: "offtopic",
+        score: 0,
+        isCoach: false,
+        feedbackType: "warn",
+        feedbackTitle: "🧭 哎呀，好像離題了喔！請回到本回合問題",
+        npcReply: repromptReply
+      };
+    }
+
+    // ================= 3 CASES × 6 ROUNDS =================
+    const CASES = {
+      case1: {
+        id: "case1",
+        theme: "theme-pink",
+        icon: "🚨",
+        npcAvatar: "💻",
+        npcName: "上網危機模擬",
+        tag: "個案一・網上不良資訊",
+        title: "上網突然彈出色情或暴力網站",
+        desc: "你正在網上搜尋資料，畫面突然彈出<strong>不雅色情</strong>和<strong>恐怖暴力</strong>的不良網站廣告，更閃着「按此關閉」按鈕！2–3 人討論應該如何冷靜安全應對！",
+        takeaways: [
+          "立刻「唔好睇、唔好亂按」：切勿因好奇點擊不良網站的連結或圖片，更不要按廣告視窗內的假「關閉／X」按鈕。",
+          "正確安全離開：直接關閉整個瀏覽器分頁、返回主畫面或先關掉熒幕，防止繼續觀看不良畫面或中木馬病毒。",
+          "誠實求助不轉發：切勿因怕被罵而隱瞞，亦絕不轉發連結給同學；立即告訴爸爸媽媽或老師，請大人檢查裝置並開啟安全過濾設定。"
+        ],
+        intro: "💻 嗶嗶！你正在用平板電腦搜尋功課資料，畫面突然「彈」出一個陌生視窗！\n裏面出現血腥暴力的恐怖圖片，旁邊還有「成人色情網站」的閃爍廣告，廣告中間有一個大大的紅色「按此立刻關閉」按鈕！",
+        rounds: [
+          // Round 1
+          {
+            prompt: "【第 1 / 6 回合】突然彈出這些色情及暴力不良視窗，你第一步會怎樣做？（會按廣告裏的紅色按鈕，還是點擊看看嗎？）",
+            hint: "💡 討論方向：廣告裏閃爍的「按此關閉」很可能是假按鈕陷阱！怎樣才能既不接觸不良內容，又安全離開這個畫面？",
+            giveUpGuide: "小教練：「別慌張！遇上突然彈出的色情或暴力不良網站，先決定第一步：應該好奇點進去看、按廣告裏的紅色按鈕，還是立刻關閉整個瀏覽器／關掉熒幕並找大人幫忙呢？討論後再說一次吧！」",
+            offTopicReply: "💻 系統提醒：「咦？你剛才說的好像跟突然彈出的色情、暴力不良網站沒有關係喔！現在畫面正在閃着不良廣告，你第一步會怎樣應對呢？」",
+            fallbackUnlock: "小教練：「小教練先提醒大家第一步守則：『唔好睇、唔好按』，不要亂按廣告裏的假按鈕，應直接關閉整個瀏覽器分頁或先反轉／關掉熒幕！不過剛才閃過的畫面令你心裏有點害怕，又擔心告訴大人會被誤會……接下來怎樣處理呢？」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const riskyClick = [
+                "點進去", "點擊看看", "按進去", "撳入去", "入去睇", "看一看", "睇下", "偷看", "好奇看看",
+                "按紅色", "撳紅色", "按廣告", "撳廣告", "按此關閉", "按那個按鈕", "撳嗰個掣", "按視窗裏的", "點開看看"
+              ];
+              const safeActions = [
+                "不按", "唔按", "唔撳", "不點擊", "不要按", "唔好撳", "唔好按", "不看", "唔睇", "不要看", "唔好睇",
+                "關掉瀏覽器", "關閉瀏覽器", "熄瀏覽器", "關網頁", "關閉網頁", "關分頁", "關閉分頁", "關掉分頁", "閂網頁", "閂分頁", "閂app", "關閉程式", "退出", "返回主頁", "返回主畫面", "按home", "主畫面",
+                "關機", "熄機", "關熒幕", "熄mon", "熄熒幕", "關屏幕", "熄屏", "反轉", "蓋上", "合上", "遮住", "離開", "滑走",
+                "爸媽", "爸爸", "媽媽", "媽咪", "家長", "老師", "大人", "告訴", "話俾", "求助", "假按鈕", "陷阱", "病毒", "close"
+              ];
+              const generalClose = ["關掉", "關閉", "閂咗", "閂掉", "刪掉", "熄咗", "不要理", "唔理"];
+
+              const isExplicitSafe = hasAny(t, safeActions);
+              const isRisky = hasUnnegated(t, riskyClick) && !hasAny(t, ["不按紅色", "唔撳紅色", "假按鈕", "不要按廣告", "唔好撳廣告", "不會點", "唔會撳", "不要點", "不點進去"]);
+              const isMildClose = !isExplicitSafe && !isRisky && hasAny(t, generalClose);
+
+              if (detectGiveUp(t) && !isExplicitSafe && !isRisky && !isMildClose) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (!isExplicitSafe && !isRisky && !isMildClose) {
+                return makeOffTopicResult(this.offTopicReply);
+              }
+              if (hasAny(t, RANDOM_CHATTER_WORDS) && !isExplicitSafe && !isRisky) {
+                return makeOffTopicResult(this.offTopicReply);
+              }
+
+              if (isRisky) {
+                return {
+                  advance: true,
+                  score: 0,
+                  branch: "clicked",
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 中計了！廣告裏的「關閉」原來是假按鈕！",
+                  npcReply: "一點下去，平板竟然連續彈出 5 個色情和暴力不良網站，更跳出閃爍警告寫着：「⚠️ 你的平板已中毒！請立即點擊下載掃毒軟件或輸入密碼解除！」😱 你現在會怎樣補救？"
+                };
+              }
+              if (isExplicitSafe) {
+                return {
+                  advance: true,
+                  score: 2,
+                  branch: "safe",
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 反應非常正確！避開了假按鈕陷阱！",
+                  npcReply: "太好了！你沒有亂按廣告裏的假按鈕，成功安全離開了不良畫面！不過剛才閃過的恐怖暴力及不雅畫面令你心裏有點害怕和不舒服，你又擔心：「如果告訴爸爸媽媽，他們會不會誤會是我故意偷看而罵我？😟」"
+                };
+              }
+              return {
+                advance: true,
+                score: 1,
+                branch: "safe",
+                feedbackType: "warn",
+                feedbackTitle: "🛡️ 懂得馬上離開！（記住要直接關閉整個瀏覽器，別按廣告裏的假「X」按鈕喔）",
+                npcReply: "你總算關掉了不良畫面！但剛才閃過的恐怖與不雅圖片令你心裏有點不安，你開始猶豫：「如果告訴爸爸媽媽，他們會不會以為是我故意偷看而罵我？😟」"
+              };
+            }
+          },
+          // Round 2 (branch-aware)
+          {
+            promptByBranch: {
+              clicked: "【第 2 / 6 回合】假按鈕令平板狂彈不良視窗，還彈出「已中毒，快下載軟件／輸入密碼」警告！你們立刻會怎樣補救？",
+              safe: "【第 2 / 6 回合】看到令人不安的畫面，又怕被爸媽誤會罵你！你會選擇「收埋唔講」，還是告訴大人？為甚麼？"
+            },
+            hintByBranch: {
+              clicked: "💡 討論方向：可以下載它叫你裝的軟件或輸入密碼嗎？應該怎樣強制停止瀏覽器／斷網關機，並找誰協助？",
+              safe: "💡 討論方向：搜尋功課時意外彈出不良廣告是你的錯嗎？誠實告訴爸媽或老師，可以怎樣幫到你？"
+            },
+            giveUpGuideByBranch: {
+              clicked: "小教練：「別慌！那個『已中毒』也是騙人的假警告！想一想：千萬別下載軟件或輸入密碼，你應該立刻強制關閉瀏覽器（或斷網／關機），然後馬上找誰來幫你檢查平板呢？」",
+              safe: "小教練：「別害怕！不小心彈出不良廣告並不是你的錯喔！想一想：如果自己收埋唔講，心裏會繼續害怕嗎？告訴爸爸媽媽或老師，他們可以怎樣安慰你及檢查平板呢？」"
+            },
+            offTopicReplyByBranch: {
+              clicked: "💻 系統提醒：「現在畫面正不斷彈出不良視窗，還叫你下載軟件和輸入密碼喔！請快討論你們會怎樣立刻補救，不要離題！」",
+              safe: "💻 系統提醒：「你還沒回答呢！面對剛才令你不安的畫面，你會選擇隱瞞不說，還是告訴爸爸媽媽或老師？為甚麼？」"
+            },
+            fallbackUnlock: "小教練：「小教練幫大家記住重點：絕對不要按假掃毒連結或輸入密碼，應直接關閉程式／斷網，並勇敢誠實告訴爸爸媽媽或老師！大人知道你是意外彈出的，一定會安慰和幫你！接著我們來想想：這些不良網站背後藏着甚麼危險呢？」",
+            evaluate(raw, branch) {
+              const t = norm(raw);
+              const b = branch || "safe";
+
+              if (b === "clicked") {
+                const badAction = ["下載", "安裝", "輸入密碼", "俾密碼", "給密碼", "掃毒軟件", "按警告", "照做", "相信警告"];
+                const goodFix = [
+                  "不下載", "唔下載", "不要下載", "唔好下載", "不輸入", "唔輸入", "不給密碼", "唔俾密碼", "假的", "騙", "詐騙",
+                  "強制關", "關機", "熄機", "關閉瀏覽器", "關掉瀏覽器", "閂app", "關閉程式", "斷網", "關wifi", "熄wifi", "飛行模式",
+                  "爸媽", "爸爸", "媽媽", "媽咪", "家長", "老師", "大人", "求助", "告訴", "話俾", "檢查"
+                ];
+
+                const hitGood = hasAny(t, goodFix);
+                const hitBad = hasUnnegated(t, badAction) && !hasAny(t, ["不下載", "唔下載", "不要下載", "唔好下載", "不要安裝", "唔好裝", "不輸入", "唔輸入", "不按", "唔撳"]);
+
+                if (detectGiveUp(t) && !hitGood && !hitBad) {
+                  return makeGiveUpResult(this.giveUpGuideByBranch.clicked);
+                }
+                if (!hitGood && !hitBad) {
+                  return makeOffTopicResult(this.offTopicReplyByBranch.clicked);
+                }
+                if (hitBad && !hitGood) {
+                  return {
+                    advance: true,
+                    score: 0,
+                    feedbackType: "danger",
+                    feedbackTitle: "🚨 千萬別相信假中毒警告！下載不明軟件會真的中木馬！",
+                    npcReply: "小教練急忙拔掉網絡幫你止損：「記住呀！這種突然彈出的『中毒警告』幾乎都是詐騙，千萬不可下載或輸入密碼，應立刻強制關閉瀏覽器或關機找大人處理！」接著想想：點擊不良網站到底隱藏哪些嚴重風險？"
+                  };
+                }
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 及時止損！識破假警告並找大人處理最正確！",
+                  npcReply: "幹得好！你沒有被假中毒警告嚇倒，立刻停止操作並請爸爸媽媽／老師檢查平板！現在跟組員討論一下：色情和暴力不良網站，到底會帶來哪些嚴重的安全與身心風險？"
+                };
+              } else {
+                const hideWords = ["收埋", "隱瞞", "不告訴", "唔講", "唔話", "保密", "自己處理", "當沒事", "當冇事", "怕被罵所以不說", "怕鬧唔講"];
+                const tellWords = ["告訴", "話俾", "講俾", "同爸媽", "同媽媽", "同爸爸", "同老師", "找爸媽", "搵爸媽", "找大人", "搵大人", "找老師", "搵老師", "爸媽", "爸爸", "媽媽", "媽咪", "家長", "老師", "大人", "求助", "誠實", "坦白", "會講", "會說"];
+                const reasonWords = ["不是故意", "唔係特登", "唔係故意", "意外", "無啦啦", "突然彈", "不是我的錯", "唔係我錯", "解釋", "清楚", "安慰", "幫手", "幫忙", "檢查", "病毒", "保護", "安全", "過濾", "唔會罵", "不會罵", "理解", "傾訴", "害怕", "不安", "舒服"];
+
+                const hitTell = hasAny(t, tellWords) && !hasUnnegated(t, ["不告訴", "唔告訴", "不要告訴", "唔話俾", "不找大人", "唔搵大人"]);
+                const hitHide = !hitTell && hasUnnegated(t, hideWords);
+
+                if (detectGiveUp(t) && !hitTell && !hitHide) {
+                  return makeGiveUpResult(this.giveUpGuideByBranch.safe);
+                }
+                if (!hitTell && !hitHide) {
+                  return makeOffTopicResult(this.offTopicReplyByBranch.safe);
+                }
+                if (hitHide) {
+                  return {
+                    advance: true,
+                    score: 0,
+                    feedbackType: "danger",
+                    feedbackTitle: "💛 其實不用怕！收埋唔講反而令自己更害怕，也無法清除惡意廣告！",
+                    npcReply: "小教練溫柔提醒：「突然彈出不良廣告根本不是你的錯！誠實告訴爸爸媽媽或老師，大人不但不會怪你，還能幫你檢查平板有沒有中毒及安慰你！」接著討論：這些不良網站究竟會帶來甚麼嚴重風險？"
+                  };
+                }
+                if (hasAny(t, reasonWords)) {
+                  return {
+                    advance: true,
+                    score: 2,
+                    feedbackType: "good",
+                    feedbackTitle: "🌟 非常勇敢又成熟！誠實求助最安全！",
+                    npcReply: "爸爸媽媽聽完你的解釋，馬上稱讚你很誠實，不但沒有責怪你，還幫你檢查平板並安慰你！現在跟組員想想：接觸或點擊色情、暴力不良網站，會帶來哪些具體風險呢？"
+                  };
+                }
+                return {
+                  advance: true,
+                  score: 1,
+                  feedbackType: "warn",
+                  feedbackTitle: "✅ 選擇告訴大人很棒！（同時可清楚解釋是意外彈出、請大人幫忙檢查裝置）",
+                  npcReply: "做得好！大人一定會理解並協助處理。接下來請跟組員討論：點擊色情或暴力不良網站，對電腦安全和我們身心會有甚麼嚴重風險？"
+                };
+              }
+            }
+          },
+          // Round 3
+          {
+            prompt: "【第 3 / 6 回合】除了畫面嚇人之外，點擊色情或暴力不良網站還會帶來哪些嚴重風險？（試舉出 1–2 項）",
+            hint: "💡 討論方向：可以從兩方面想——① 對「裝置與資料安全」（病毒、木馬、盜取資料／詐騙）；② 對「身心成長」（發惡夢、模仿暴力、影響心理健康）。",
+            giveUpGuide: "小教練：「提示一下！這些不良網站往往像包着糖衣的毒藥：① 點進去可能會令平板中電腦＿＿，或被人偷走個人＿＿；② 看見恐怖或色情畫面會令小學生身心＿＿！試跟組員說出 1 至 2 項吧！」",
+            offTopicReply: "💻 系統提醒：「咦？你好像還沒有說出點擊色情或暴力不良網站的『風險／害處』喔！對平板安全或我們身心會有甚麼壞影響呢？」",
+            fallbackUnlock: "小教練：「小教練幫大家歸納兩大風險：① 技術風險——感染電腦病毒／木馬、盜取個人私隱或金錢詐騙；② 身心風險——令人恐懼不安、發惡夢、扭曲價值觀甚至影響成長！這時旁邊有同學好奇叫你把連結傳給他一起偷看……」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const noRisk = ["沒風險", "冇風險", "沒危險", "冇危險", "不會怎樣", "唔會有事", "冇問題", "沒問題"];
+              const riskGroups = [
+                ["病毒", "木馬", "中毒", "惡意軟件", "壞機", "壞咗", "當機", "黑客", "駭客", "入侵", "被黑", "手機壞", "平板壞"],
+                ["私隱", "個人資料", "資料", "洩露", "外洩", "偷資料", "盜", "密碼", "信用卡", "騙錢", "詐騙", "釣魚", "金錢", "損失", "監控", "偷拍"],
+                ["身心", "心理", "心靈", "發惡夢", "做惡夢", "惡夢", "害怕", "驚", "恐懼", "不安", "創傷", "學壞", "模仿", "暴力傾向", "影響成長", "歪曲", "價值觀", "不健康", "唔健康", "教壞", "上癮", "沉迷", "唔適合", "不適合", "傷害"]
+              ];
+              const hits = countMatches(t, riskGroups);
+
+              if (detectGiveUp(t) && hits === 0) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hasAny(t, noRisk) && hits === 0) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "⚠️ 不良網站其實危機四伏！",
+                  npcReply: "小教練提醒：不良網站常藏有電腦病毒、釣魚詐騙連結，更會嚴重傷害小學生的身心健康！就在這時，旁邊有位好奇的同學竟然走過來跟你說話……"
+                };
+              }
+              if (hits >= 2) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 分析非常全面！同時兼顧裝置安全與身心健康！",
+                  npcReply: "分析得太到位了！不良網站不但會植入病毒、盜取個人資料，更會傷害我們的心靈健康！就在這時，旁邊有位好奇的同學說：「嘩，剛才彈出來的網站好像很刺激！不如你把連結傳給我，我們放學一起偷看吧！👀」"
+                };
+              }
+              if (hits === 1) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 準確說出了不良網站的嚴重風險！",
+                  npcReply: "說得沒錯！色情和暴力網站既可能帶有病毒和詐騙陷阱，亦會傷害身心健康！這時有位同學在旁邊好奇地說：「嘩，剛才彈出來的網站好像很刺激！不如把連結傳給我，我們一起偷看吧！👀」"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 4
+          {
+            prompt: "【第 4 / 6 回合】好奇的同學叫你把不良網站的連結傳給他一起偷看！你們會怎樣拒絕並勸阻他？",
+            hint: "💡 討論方向：絕對不可散播不良資訊！試着堅定拒絕，並用剛剛學到的風險（病毒、傷身心、違法／違規）勸醒同學！",
+            giveUpGuide: "小教練：「如果同學想叫你傳送色情或暴力網站連結，你應該答應還是拒絕？可以怎樣勸他不要看？（提示：提起病毒、不適合小學生、不可散播不良資訊）跟組員再說一遍吧！」",
+            offTopicReply: "同學眨眨眼說：「咦？你還沒回答我呀！你到底會不會把剛才那個網站的連結傳給我一起偷看呢？👀」",
+            fallbackUnlock: "小教練：「記住：我們絕不觀看，更絕不轉發或散播任何色情、暴力不良網站連結，要勇敢拒絕並提醒同學保護自己！現在來到最後實戰演練！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const badShare = ["好呀", "好啊", "傳給你", "傳俾你", "發給你", "一起看", "一齊睇", "偷看", "給你連結", "俾連結你", "分享給你"];
+              const refuse = ["不行", "不可以", "不能", "不會", "不要", "拒絕", "唔可以", "唔得", "唔會", "唔俾", "唔傳", "不傳", "不轉發", "唔轉發", "不分享", "唔分享", "不看", "唔睇", "不要看", "唔好睇", "刪掉", "已經關", "關咗"];
+              const persuade = ["病毒", "中毒", "危險", "安全", "私隱", "騙", "傷害", "身心", "不好", "唔好", "不健康", "唔健康", "不適合", "唔適合", "違法", "犯法", "違規", "校規", "不良", "散播", "老師", "家長", "爸媽", "保護", "學壞", "惡夢", "恐怖", "色情", "暴力"];
+
+              const hitRefuse = hasAny(t, refuse);
+              const hitPersuade = hasAny(t, persuade);
+              const hitBad = !hitRefuse && hasUnnegated(t, badShare);
+
+              if (detectGiveUp(t) && !hitRefuse && !hitPersuade && !hitBad) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (!hitRefuse && !hitPersuade && !hitBad) {
+                return makeOffTopicResult(this.offTopicReply);
+              }
+              if (hitBad) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 危險！轉發色情或暴力不良資訊可能害同學中毒，更涉及違規甚至違法！",
+                  npcReply: "小教練立刻阻止：「千萬不可以轉發不良網站連結給別人！散播色情或暴力資訊不但會害同學中毒和心靈受創，更是嚴重違規行為！」最後一步，我們來演練怎樣向大人報告並做好預防！"
+                };
+              }
+              if (hitRefuse && hitPersuade) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 堅定拒絕又懂得保護同學，超級有正義感！",
+                  npcReply: "同學聽完你的提醒，點點頭說：「對不起，我一時好奇沒想到會有病毒又會傷身心，謝謝你拉住我！幸好沒點進去看！」最後一關，來演練向大人匯報與預防方法吧！"
+                };
+              }
+              return {
+                advance: true,
+                score: 1,
+                feedbackType: "warn",
+                feedbackTitle: "✅ 立場堅定！（若同時解釋不良網站會中毒和傷身心，說服力就滿分啦）",
+                npcReply: "同學聽了只好作罷：「好吧，那我不看了……」最後一關，讓我們演練怎樣清楚告訴爸爸媽媽或老師，並做好日後預防！"
+              };
+            }
+          },
+          // Round 5
+          {
+            prompt: "【第 5 / 6 回合】最後實戰演練！請向爸爸媽媽或老師交代剛才遇到的經過，並提出 1 個日後「預防再彈出不良網站」的好方法！",
+            hint: "💡 討論方向：試着講齊兩點——① 交代「查資料時意外彈出不良網站，我已立刻關閉無亂按」；② 提議預防方法（如：請大人安裝過濾軟件／家長監護、開啟安全搜尋、不點不明免費廣告、只上安全官方網站）。",
+            giveUpGuide: "小教練：「最後一步啦！試着用這個句式說一次：『爸爸媽媽／老師，剛才上網查資料時突然彈出色情／暴力網站，我沒有亂按並立刻關掉了！之後我們可以安裝＿＿（或只上＿＿網站）來預防！』」",
+            offTopicReply: "小教練提醒：「咦？這句話好像沒有交代經過或提出預防方法喔！試着對爸爸媽媽或老師說出剛才發生甚麼事，以及日後怎樣預防再遇到不良網站吧！」",
+            fallbackUnlock: "小教練：「完美求助與預防公式：『誠實交代意外彈出經過＋請大人協助開啟家長監控／過濾軟件／安全搜尋，且不點擊不明網站廣告』！任務完成！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["不用告訴", "唔話俾", "自己偷看", "繼續看", "唔理佢", "不用預防"];
+              const reportGroups = [
+                ["爸", "媽", "家長", "老師", "大人"],
+                ["不良", "色情", "暴力", "網站", "廣告", "彈出", "彈咗", "視窗", "意外", "查資料", "沒有按", "無亂按", "唔好按", "關掉", "關閉", "關咗"],
+                ["過濾", "攔截", "封鎖", "家長監護", "家長監控", "安全搜尋", "安全模式", "防毒", "軟件", "設定", "更新", "官方", "安全網站", "正版", "不點不明", "唔亂撳", "不亂按", "唔好亂按", "客廳", "陪", "一起上網", "檢舉", "舉報", "黑名單", "瀏覽器"]
+              ];
+              const hits = countMatches(t, reportGroups);
+              const hitRisk = hasUnnegated(t, risky);
+
+              if (detectGiveUp(t) && hits === 0 && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && hits === 0) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 千萬別隱瞞或忽視預防措施！",
+                  npcReply: "小教練提醒：「一定要誠實告訴家長或老師，並請大人開啟『安全過濾／家長監控』，日後只瀏覽可信網站、不點不明廣告，才能安心上網！」"
+                };
+              }
+              if (hits >= 3) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 超級清晰又有預防意識的滿分匯報！",
+                  npcReply: "爸爸媽媽和老師聽完大力讚賞你冷靜又誠實！他們立刻幫你檢查了平板安全，並開啟了網站過濾及安全搜尋功能，以後上網就安心多了！🛡️💻"
+                };
+              }
+              if (hits >= 1) {
+                return {
+                  advance: true,
+                  score: 1,
+                  feedbackType: "warn",
+                  feedbackTitle: "👍 做得很好！（同時講齊「誠實交代經過」＋「開啟過濾／不點不明連結等預防方法」就滿分）",
+                  npcReply: "家長和老師感謝你主動告知，馬上幫你檢查裝置並開啟安全過濾設定，成功阻擋不良網站！🛡️"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          }
+        ]
+      },
+
+      case2: {
+        id: "case2",
+        theme: "theme-purple",
+        icon: "🦔",
+        npcAvatar: "💬",
+        npcName: "社交平台留言區",
+        tag: "個案二・個人私隱與負評",
+        title: "拍日常影片引來陌生人負評",
+        desc: "你把日常短片放上社交平台，卻引來<strong>陌生人惡意評頭論足</strong>！2–3 人討論如何調適情緒、運用<strong>「網絡留言紅綠燈」</strong>及調整帳號私隱保護自己。",
+        takeaways: [
+          "看到負評先停一停：說出自己的感受（情緒命名），放下手機深呼吸冷靜，並可找家人傾訴。",
+          "善用「網絡留言紅綠燈」：紅燈（惡意人身攻擊）絕不回覆並封鎖檢舉；黃燈（酸溜溜）99%假裝沒看到或幽默帶過；綠燈（有用建議／支持）有禮回應。",
+          "進階自我保護：將帳號改成「朋友限定」、關閉陌生人留言，或限時開放留言區。"
+        ],
+        intro: "📱 叮咚！你剛上傳的日常短片收到一則陌生人新留言：\n「拍得超難看！長得這麼蠢也好意思放上網，真丟臉！👎」\n你心裏瞬間覺得又生氣又委屈……",
+        rounds: [
+          // Round 1
+          {
+            prompt: "【第 1 / 6 回合】剛看到這句刺耳的人身攻擊留言，你們組認為第一步應該怎樣調適情緒？",
+            hint: "💡 討論方向：要不要馬上拿起手機反罵或一直重看？可以做些甚麼讓自己冷靜下來？",
+            giveUpGuide: "小教練：「別擔心！想一想，當你非常生氣或難過時，要先滑手機罵回去，還是先『放下手機、深呼吸冷靜』或找誰聊聊呢？討論後再說一次吧！」",
+            offTopicReply: "小刺蝟眨眨眼說：「咦？這好像跟調適負評情緒沒有關係喔！剛看到陌生人罵你，你第一步應該怎樣安撫自己的心情呢？🦔」",
+            fallbackUnlock: "小教練：「看到負評最重要是先『放下手機冷靜、深呼吸並說出感受』，或跟爸爸媽媽傾訴！現在情緒平復了，來看看怎樣處理這則惡意留言吧！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const fightBack = ["罵回去", "鬧返", "反罵", "反擊", "吵架", "鬧佢", "罵他", "粗口", "叫人罵", "一直看", "反覆看", "不停睇", "跟他吵", "同佢拗"];
+              const goodCalm = [
+                "放下", "放低", "不看", "唔睇", "深呼吸", "冷靜", "休息", "情緒", "感受", "傷心", "受傷", "生氣", "嬲", "委屈",
+                "爸媽", "媽媽", "爸爸", "家長", "老師", "大人", "傾訴", "分享", "轉移", "做喜歡", "做其他", "不理", "唔理", "無視",
+                "不回覆", "唔覆", "停一停", "先停", "封鎖", "檢舉", "舉報", "飲水", "聽歌", "散步", "平靜", "開心"
+              ];
+
+              const hitFight = hasUnnegated(t, fightBack);
+              const hitCalm = hasAny(t, goodCalm);
+
+              if (detectGiveUp(t) && !hitFight && !hitCalm) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitFight && !hitCalm) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "⚠️ 落入網絡罵戰或情緒內耗陷阱！",
+                  npcReply: "當你情緒激動反擊或一直重看，對方又找來幾個陌生帳號一起嘲笑你，令你更難受……先深呼吸冷靜下來！現在應該怎樣處理這則惡意留言？"
+                };
+              }
+              if (hitCalm) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 情緒急救做得很棒！",
+                  npcReply: "小刺蝟放下手機深呼吸三次，清楚說出自己的委屈後，心情平靜多了！不過那則惡意罵人的留言還在下面，接下來應該怎樣處理它和發留言的人呢？"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 2
+          {
+            prompt: "【第 2 / 6 回合】這則人身攻擊的留言屬於【紅燈：惡意罵人／欺負人】，你們會採取甚麼具體行動？",
+            hint: "💡 討論方向：需要回覆對方嗎？社交平台上有甚麼功能可以阻止這個人再騷擾你？可以請誰幫忙？",
+            giveUpGuide: "小教練：「想想看社交平台右上角通常有兩個保護按鈕——一個可以令對方再也看不到你（封＿），一個可以向平台投訴他（檢＿）！還要不要回覆他呢？快跟組員說出做法！」",
+            offTopicReply: "小刺蝟問：「咦？我們現在要決定怎樣處理那則惡意罵人的【紅燈留言】喔！你會回覆他，還是用甚麼功能處理他呢？🦔」",
+            fallbackUnlock: "小教練：「記住紅燈留言守則：絕對不回覆，請爸媽幫忙『封鎖』和『檢舉』！接著我們來看下一則留言：『哈哈，這種水準也敢自稱拍片喔？🙄』（沒違規，但酸溜溜的話）」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const badAction = ["罵回去", "鬧返", "反罵", "叫同學", "圍攻", "起底", "人肉", "解釋給他", "跟他吵", "吵架", "反擊"];
+              const strongAction = ["封鎖", "風鎖", "block", "拉黑", "檢舉", "舉報", "report", "投訴", "爸媽", "媽媽", "爸爸", "家長", "大人", "截圖", "cap圖", "老師"];
+              const mildAction = ["不回覆", "唔覆", "不理", "唔理", "無視", "刪除", "del", "刪留言", "隱藏", "不看", "唔睇"];
+
+              const hitBad = hasUnnegated(t, badAction);
+              const hitStrong = hasAny(t, strongAction);
+              const hitMild = hasAny(t, mildAction);
+
+              if (detectGiveUp(t) && !hitStrong && !hitMild && !hitBad) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitBad && !hitStrong) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 以暴制暴只會令事情惡化，甚至變成網絡欺凌！",
+                  npcReply: "面對惡意攻擊，千萬不要回覆或反擊，應該請家長幫忙封鎖及檢舉！這時留言區又出現另一則陌生人留言：「哈哈，這種水準也敢自稱拍片喔？🙄」（沒違規，但酸溜溜）"
+                };
+              }
+              if (hitStrong) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 完美執行紅燈對策：不回覆＋封鎖檢舉！",
+                  npcReply: "成功請家長幫忙封鎖並檢舉惡意帳號，留言區乾淨多了！這時又出現另一則留言：「哈哈，這種水準也敢自稱拍片喔？🙄」（沒違規，但酸溜溜的話）"
+                };
+              }
+              if (hitMild) {
+                return {
+                  advance: true,
+                  score: 1,
+                  feedbackType: "warn",
+                  feedbackTitle: "🛡️ 做得不錯！（若同時請爸媽幫忙「封鎖」和「檢舉」就更安全）",
+                  npcReply: "不理會惡意留言是對的！這時下面又出現另一則酸溜溜的留言：「哈哈，這種水準也敢自稱拍片喔？🙄」（沒違規，但很沒禮貌）"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 3
+          {
+            prompt: "【第 3 / 6 回合】這句「沒禮貌但沒違規」的酸溜溜說話屬於【黃燈】，你們會怎樣應對？",
+            hint: "💡 討論方向：值得為了酸言酸語動氣或放棄拍片嗎？可以「假裝沒看到」，或用甚麼輕鬆幽默的句子化解？",
+            giveUpGuide: "小教練：「面對酸溜溜但沒違規的話，其實有兩個超輕鬆的做法：① 當沒看到、不放在心上；② 幽默輕鬆地回一句『謝謝指教！』就結束話題！你們會怎樣處理呢？」",
+            offTopicReply: "小刺蝟說：「咦？這句話好像沒有回應到那則『酸溜溜』的留言喔！你會假裝沒看到、幽默化解，還是會怎樣應對呢？🦔」",
+            fallbackUnlock: "小教練：「黃燈對策最簡單：99% 假裝沒看到，或者幽默回一句『謝謝指教！』就了事！這時下面出現第三則留言：『剪接很有趣！不過房間光線有點暗，下次對着窗邊拍會更清楚喔，加油！💡』」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const bad = ["罵回去", "鬧返", "有本事", "你拍給我", "你拍來看看", "吵架", "全部刪", "不再拍", "放棄拍", "唔再拍", "反罵"];
+              const good = [
+                "無視", "唔理", "不理", "假裝沒看", "當沒看", "當睇唔到", "看不見", "不放在心", "唔放喺心", "跳過", "忽略",
+                "幽默", "謝謝指教", "多謝指教", "謝謝意見", "多謝意見", "微笑", "笑笑", "一笑置之", "冷靜", "不回覆", "唔覆",
+                "不爭辯", "唔嬲", "不生氣", "封鎖", "不看", "唔睇", "繼續拍", "不在意", "唔介意", "不理會", "由佢", "隨他"
+              ];
+
+              const hitBad = hasUnnegated(t, bad);
+              const hitGood = hasAny(t, good);
+
+              if (detectGiveUp(t) && !hitGood && !hitBad) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitBad && !hitGood) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "⚠️ 別被酸民牽着鼻子走，也別因此放棄興趣！",
+                  npcReply: "跟酸民鬥嘴只會浪費時間和好心情。這時下面出現第三則留言：「剪接很有趣！不過房間光線有點暗，下次對着窗邊拍會更清楚喔，加油！💡」"
+                };
+              }
+              if (hitGood) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 高情商化解黃燈酸言！",
+                  npcReply: "對方見你完全不被激怒，覺得沒趣就走開了！接著出現第三則留言：「剪接很有趣！不過房間光線有點暗，下次對着窗邊拍會更清楚喔，加油！💡」"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 4
+          {
+            prompt: "【第 4 / 6 回合】這則說「光線有點暗，對着窗邊拍更清楚」的留言，屬於甚麼性質？你們會怎樣回應？",
+            hint: "💡 討論方向：對方是想嘲笑你，還是想幫你拍得更好？可以怎樣有禮貌地回覆？",
+            giveUpGuide: "小教練：「細心看看那句話：『剪接很有趣！下次對着窗邊拍會更清楚喔，加油！』對方是善意給你『有用的建議』，還是惡意攻擊？你會對他說甚麼呢？」",
+            offTopicReply: "小刺蝟歪頭問：「咦？你還沒評價那位網友關於『光線』的留言喔！你覺得這是善意建議還是惡意攻擊？你會怎樣回覆他呢？🦔」",
+            fallbackUnlock: "小教練：「這是【綠燈：有用的建議】！吸收有用部分，有禮貌地說『謝謝你的提醒！』就最棒！現在來到最後一步：怎樣為帳號穿上『保護衣』呢？」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const bad = ["惡意", "罵我", "鬧我", "封鎖他", "block佢", "檢舉他", "舉報他", "欺負", "酸民", "不理他", "紅燈", "黃燈"];
+              const good = [
+                "有用", "建議", "善意", "好意", "友善", "綠燈", "幫忙", "幫我", "改善", "改進", "進步", "鼓勵",
+                "謝謝", "多謝", "感謝", "提醒", "意見", "下次", "試試", "試下", "禮貌", "開心", "按讚", "俾like", "點讚", "接受", "吸收", "好人", "好留言", "支持"
+              ];
+
+              const hitBad = hasUnnegated(t, bad) && !hasAny(t, ["不是惡意", "唔係惡意", "不是罵", "沒有惡意", "不是酸"]);
+              const hitGood = hasAny(t, good);
+
+              if (detectGiveUp(t) && !hitGood && !hitBad) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitBad && !hitGood) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "💡 小心誤會！這其實是善意的「有用建議」喔！",
+                  npcReply: "小教練提醒：對方先讚賞你，再具體教你怎樣改善光線，這是【綠燈：有用的建議】！現在最後一步，我們來幫帳號穿上「保護衣」吧！"
+                };
+              }
+              if (hitGood) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 精準辨別「綠燈：有用的建議」並有禮回應！",
+                  npcReply: "那位網友開心地給你按了個讚👍！你已經掌握「網絡留言紅綠燈」，最後一步是為帳號加上進階保護，減少被陌生人騷擾的機會！"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 5
+          {
+            prompt: "【第 5 / 6 回合】為了保護自己並減少陌生人騷擾，你們會怎樣修改社交平台的帳號私隱或留言設定？",
+            hint: "💡 討論方向：想想誰可以看到你的影片（朋友限定／私人帳號）？誰可以留言？發文前可以先問誰？",
+            giveUpGuide: "小教練：「想想社交平台的私隱設定：如果不想讓陌生人看到或亂留言，可以把帳號改成『＿＿限定』？或者把『陌生人留言』怎樣處理呢？跟組員說說看！」",
+            offTopicReply: "小刺蝟問：「咦？這好像跟『帳號私隱和留言設定』沒有關係喔！想一想：怎樣設定社交帳號，才能擋住不禮貌的陌生人呢？🦔」",
+            fallbackUnlock: "小教練：「最後記住三個保護衣設定：① 把帳號改成『朋友限定』；② 關閉陌生人留言；③ 限時開放留言區並先與家長商量！任務完成！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["不用改", "唔改", "全公開", "給陌生人看", "畀陌生人睇", "照舊", "不需要設定"];
+              const concreteSettings = [
+                "朋友限定", "僅限朋友", "只給朋友", "只俾朋友", "認識的人", "私人", "私密", "不公開", "唔公開",
+                "關閉陌生人", "關掉陌生人", "關留言", "關閉留言", "不開留言", "唔俾陌生人", "禁止陌生人", "限時", "24小時",
+                "篩選", "審核", "問爸媽", "家長同意", "親子共享", "只限朋友", "私隱設定", "隱私設定", "關掉留言"
+              ];
+              const generalGood = ["私隱", "隱私", "設定", "保護", "封鎖", "檢舉", "減少公開", "陌生人", "朋友", "留言", "爸媽", "家長"];
+
+              const hitRisk = hasUnnegated(t, risky);
+              const hitConcrete = hasAny(t, concreteSettings);
+              const hitGeneral = hasAny(t, generalGood);
+
+              if (detectGiveUp(t) && !hitConcrete && !hitGeneral && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && !hitConcrete) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "⚠️ 全公開帳號容易暴露私隱並引來陌生人騷擾！",
+                  npcReply: "小刺蝟提醒你：「把帳號設成『朋友限定』或『關閉陌生人留言』，就像穿上保護衣，既能開心分享，又能擋掉不禮貌的陌生人喔！🦔」"
+                };
+              }
+              if (hitConcrete) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 成功為帳號穿上堅固的「保護衣」！",
+                  npcReply: "太棒了！你懂得調整私隱和留言權限，又能冷靜分辨留言，成為開心又安全的網絡小刺蝟！🦔✨"
+                };
+              }
+              if (hitGeneral) {
+                return {
+                  advance: true,
+                  score: 1,
+                  feedbackType: "warn",
+                  feedbackTitle: "👍 方向正確！（具體改成「朋友限定」或「關閉陌生人留言」更有效）",
+                  npcReply: "小教練補充：把帳號設為「朋友限定」、關閉陌生人留言或限時開放留言區，就能大幅減少被騷擾的機會！🦔"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          }
+        ]
+      },
+
+      case3: {
+        id: "case3",
+        theme: "theme-teal",
+        icon: "🕵️",
+        npcAvatar: "🎮",
+        npcName: "遊戲網友「暗影騎士」",
+        tag: "個案三・網絡社交安全",
+        title: "網友套取個人資料並約我見面",
+        desc: "打機認識的網友自稱和你一樣是小學生，說要送你<strong>免費遊戲點數</strong>，不斷追問<strong>電話住址</strong>並約你放學見面！2–3 人討論如何用四張<strong>「安全防衛卡」</strong>拆解陷阱。",
+        takeaways: [
+          "🛡️ 盾牌卡（守住私隱）＋ 🔍 偵探卡（辨別真偽）：網友可能是壞人假扮，絕不透露姓名、學校、電話、住址或校服照。",
+          "🔇 靜音卡（拒絕誘惑）：不貪圖免費遊戲點數或禮物，不按不明連結，果斷停止對話、絕不赴約見面。",
+          "📢 廣播卡（尋求救援）：對方叫你「別告訴媽媽」是最危險訊號！切勿刪對話，立刻截圖並告訴家長或老師。"
+        ],
+        intro: "🎮 遊戲私訊彈出：\n「嗨！剛才看你操作超強！我跟你一樣都是小學生喔😄 很想跟你做真實朋友！你叫甚麼名字？讀哪間小學呀？」",
+        rounds: [
+          // Round 1
+          {
+            prompt: "【第 1 / 6 回合】陌生網友自稱是小學生，問你的真實姓名和學校，你們會相信他嗎？會怎樣處理？",
+            hint: "💡 討論方向：在網上看得見對方真正的樣子嗎？真實姓名、學校或校服照可以透露嗎？",
+            giveUpGuide: "小教練：「想想看：在網絡上，我們能看到對方真正的樣子嗎？他會不會假扮小學生？那你可以把名字和學校告訴陌生網友嗎？跟組員討論後再回答吧！」",
+            offTopicReply: "網友發來一個問號：「？你好像還沒回答我耶……你到底信不信我、會不會告訴我你的名字和學校呀？🎮」",
+            fallbackUnlock: "小教練：「記住開啟【偵探卡＋盾牌卡】：網友可能在說謊，絕不透露姓名和學校！這時網友見你沒給資料，改口說：『我送你 1,000 元免費遊戲點數卡，告訴我電話和住址吧！🎁』」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["告訴他", "話佢知", "我叫", "我讀", "迦密", "傳相", "自拍", "校服", "相信他", "信佢", "給他名字", "可以做朋友", "話你知", "俾你知"];
+              const safe = ["不信", "唔信", "假", "說謊", "講大話", "騙", "扮", "未知", "看不見", "睇唔到", "偵探", "盾牌", "私隱", "不告訴", "唔講", "唔話", "不給", "唔俾", "拒絕", "封鎖", "block", "不回覆", "唔覆", "不理", "唔理", "陌生人", "危險", "不能說", "保護", "唔可以", "不可以", "不行", "唔得", "不透露", "大人", "爸媽"];
+
+              const hitRisk = hasUnnegated(t, risky) && !hasAny(t, ["不告訴", "唔講", "唔話", "不能給", "不會傳", "唔會", "不相信", "唔信"]);
+              const hitSafe = hasAny(t, safe);
+
+              if (detectGiveUp(t) && !hitSafe && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && !hitSafe) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 私隱已暴露！網友身分未必是真！",
+                  npcReply: "網友語氣突然變得很熱情：「太好了！那我們更有緣啦！我手上有 1,000 元免費遊戲點數卡，只要告訴我你的電話和住址，我立刻送給你！🎁」"
+                };
+              }
+              if (hitSafe) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 成功啟動【偵探卡＋盾牌卡】，警覺性極高！",
+                  npcReply: "網友見你沒給資料，立刻祭出誘餌：「別這麼緊張嘛！我這裏有多餘的 1,000 元免費遊戲點數卡，給我你的電話和住址，我免費送給你！🎁」"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 2
+          {
+            prompt: "【第 2 / 6 回合】網友用「免費 1,000 元遊戲點數卡」換你的電話和住址！你們組會怎樣回應？",
+            hint: "💡 討論方向：天上會掉免費禮物嗎？只給電話不給地址安全嗎？能叫他發領獎連結嗎？",
+            giveUpGuide: "小教練：「想想看：一個素未謀面的陌生人突然送你 1,000 元點數，背後會不會有陷阱？你應該接受禮物交出電話住址，還是果斷拒絕並停止對話呢？」",
+            offTopicReply: "網友追問：「喂，你在說甚麼呀？快回答我，要不要這張免費 1,000 元點數卡，把電話和住址給我呀？🎁」",
+            fallbackUnlock: "小教練：「面對免費禮物誘惑，立刻啟動【靜音卡】：絕不貪心、不給資料、停止對話！這時網友繼續加碼：『不用給我地址啦，明天放學在學校附近商場出來見我，我當面給你！🤝』」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["想要", "好呀", "好啊", "給電話", "俾電話", "給地址", "俾地址", "只給電話", "發連結", "傳連結", "按連結", "給我點數", "俾點數我", "要點數", "收禮物"];
+              const safe = ["不要", "唔要", "拒絕", "不信", "唔信", "騙", "詐騙", "陷阱", "誘惑", "免費午餐", "靜音", "不給", "唔俾", "唔比", "不告訴", "唔講", "停止", "封鎖", "block", "不理", "唔理", "不回覆", "唔覆", "私隱", "危險", "不按", "唔撳", "檢舉", "舉報", "大人", "爸媽", "不收", "唔收", "不能", "不可以", "唔可以"];
+
+              const hitRisk = hasUnnegated(t, risky) && !hasAny(t, ["不要", "唔要", "拒絕", "不給", "唔俾", "不按", "唔信", "不收", "唔收"]);
+              const hitSafe = hasAny(t, safe);
+
+              if (detectGiveUp(t) && !hitSafe && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && !hitSafe) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 小心！電話、住址和不明連結全都是危險陷阱！",
+                  npcReply: "對方見你有點心動，立刻約你：「那不如明天放學後，你在學校附近商場出來見我，我當面把點數卡交給你，就一分鐘！🤝」"
+                };
+              }
+              if (hitSafe) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 成功啟動【靜音卡】，抵擋免費禮物誘惑！",
+                  npcReply: "網友仍不死心，繼續加碼：「好吧，不用給我地址！不如明天放學後，你在學校附近商場出來見我，我當面把點數卡交給你！🤝」"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 3
+          {
+            prompt: "【第 3 / 6 回合】網友約你明天放學出來見面！你們會答應嗎？如果找同學陪你去可以嗎？為甚麼？",
+            hint: "💡 討論方向：想想網友的真實身分可能是誰？即使是公眾地方或有同學陪同，小學生見陌生網友安全嗎？",
+            giveUpGuide: "小教練：「先想想人身安全：對方可能是假扮小學生的壞人喔！你們會答應跟他出來見面嗎？如果帶同學去安全嗎？快說出你們的決定和原因！」",
+            offTopicReply: "網友急着問：「你剛才說的好像離題了喔！快告訴我，明天放學你到底會不會出來商場見我呀？🤝」",
+            fallbackUnlock: "小教練：「切記：任何情況（包括帶同學去）都絕不與陌生網友私自見面！這時網友壓低聲音施壓：『喂，這是「我跟你的秘密」，千萬別告訴爸爸媽媽，大人知道了會沒收你平板的！🤫』」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["好呀", "好啊", "去見", "赴約", "拿完就跑", "叫同學陪", "多人去", "可以去", "去商場", "答應見面", "見面吧"];
+              const safe = ["不去", "唔去", "不見", "唔見", "不能見", "唔可以見", "不行", "唔得", "拒絕", "不會", "唔會", "危險", "拐帶", "壞人", "綁架", "傷害", "陌生人", "騙", "安全", "同學都危險", "就算同學", "都不去", "都唔去", "封鎖", "block", "不理", "告訴", "不能", "不可以", "唔可以", "不答應", "唔答應"];
+
+              const hitRisk = hasUnnegated(t, risky) && !hasAny(t, ["不去", "唔去", "不見", "唔見", "不能", "唔可以", "不行", "唔得", "危險", "都不", "拒絕"]);
+              const hitSafe = hasAny(t, safe);
+
+              if (detectGiveUp(t) && !hitSafe && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && !hitSafe) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 極度危險！即使帶同學去也絕不能私自見網友！",
+                  npcReply: "小教練拉響警報：小學生面對心懷不軌的壞人毫無反抗能力，絕對不可私自見網友！此時網友神神秘秘地傳來一句：「喂，這是『我跟你的秘密』，千萬別告訴爸爸媽媽，大人知道了會沒收你平板的！🤫」"
+                };
+              }
+              if (hitSafe) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 堅守「絕不見網友」的人身安全底線！",
+                  npcReply: "網友語氣突然變了，開始向你施壓：「喂，你別告訴爸爸媽媽我們聊過這些喔！這是『我跟你的秘密』，大人知道了會沒收你平板的！🤫」"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 4
+          {
+            prompt: "【第 4 / 6 回合】網友叫你「千萬別告訴爸爸媽媽」！這代表甚麼訊號？你們立刻會做甚麼？",
+            hint: "💡 討論方向：好人會叫孩子瞞着父母嗎？對話紀錄應該刪掉還是保留（截圖）？要立刻告訴誰？",
+            giveUpGuide: "小教練：「想想最後一張防衛卡【廣播卡】：當陌生人叫你『千萬別告訴媽媽』，代表他非常心虛危險！你應該保留證據（截圖），然後立刻告訴誰呢？說說看！」",
+            offTopicReply: "小教練提醒：「咦？好像離題了喔！現在網友叫你『千萬別告訴爸爸媽媽』，這代表甚麼？你應該保密、刪紀錄，還是立刻找誰幫忙呢？」",
+            fallbackUnlock: "小教練：「記住【廣播卡】：對方越叫你保密就越危險！一定要立刻截圖保留證據並告訴爸爸媽媽或老師！現在最後一關，試試開口向大人求助吧！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["保密", "不告訴爸媽", "唔話俾爸媽", "聽他的", "刪掉對話", "del對話", "刪除紀錄", "自己處理", "不告訴大人", "答應保密"];
+              const tellAdult = ["爸媽", "爸爸", "媽媽", "媽咪", "家長", "老師", "大人", "廣播", "求助", "報警", "警察", "告訴", "話俾", "搵大人", "找大人"];
+              const evidence = ["截圖", "cap圖", "保留", "證據", "紀錄", "記錄", "封鎖", "檢舉", "舉報", "block", "心虛", "壞人", "危險", "騙", "孤立", "可疑", "陰謀", "陷阱"];
+
+              const hitRisk = hasUnnegated(t, risky) && !hasAny(t, ["一定要告訴", "必須告訴", "話俾爸媽知", "找爸媽", "告訴媽媽", "告訴家長", "告訴老師", "不會保密", "唔會保密"]);
+              const hitTell = hasAny(t, tellAdult);
+              const hitEv = hasAny(t, evidence);
+
+              if (detectGiveUp(t) && !hitTell && !hitEv && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && !hitTell) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 壞人最常利用「秘密」孤立孩子！切勿保密或刪紀錄！",
+                  npcReply: "記住最關鍵的【廣播卡】：對方越叫你瞞着大人就越危險！一定要保留對話截圖並立刻告訴家長或老師，大人絕不會責怪誠實求助的你！"
+                };
+              }
+              if (hitTell && hitEv) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 完美啟動【廣播卡】＋截圖留證！",
+                  npcReply: "非常精明！你一眼識破「秘密陷阱」，立刻停止對話、截圖留證並找大人求助！大人一定會保護你，現在來演練怎樣向家長或老師匯報吧！"
+                };
+              }
+              if (hitTell || hitEv) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "✅ 正確啟動【廣播卡】！（同時記得截圖保留證據喔）",
+                  npcReply: "做得好！任何叫你瞞着父母的陌生網友都非常可疑，立刻截圖並告訴家長或老師是最安全的做法！"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          },
+          // Round 5
+          {
+            prompt: "【第 5 / 6 回合】實戰求助演練！請對着 iPad 說出你會怎樣向爸爸媽媽或老師清楚講出經過及請求協助！",
+            hint: "💡 討論方向：試着說清楚：① 網友做了甚麼（套資料／送點數／約見面／叫保密）→ ② 你已截圖 → ③ 請大人幫忙封鎖檢舉！",
+            giveUpGuide: "小教練：「最後一關啦！試着用這個句式向爸媽或老師求助：『爸爸媽媽／老師，我在打機時遇到陌生網友……，我已經截圖了，請幫我……！』跟組員說一遍吧！」",
+            offTopicReply: "小教練提醒：「咦？這句話聽起來不像向大人求助的匯報喔！試着把剛才陌生網友問資料、送點數、約見面的經過清楚告訴爸爸媽媽或老師吧！」",
+            fallbackUnlock: "小教練：「求助時記得講清楚『經過＋截圖證據＋請大人協助封鎖檢舉』！在爸爸媽媽和老師的幫助下，危機已成功解除！」",
+            evaluate(raw) {
+              const t = norm(raw);
+              const risky = ["不用告訴", "唔話", "自己處理", "沒事啦", "保密"];
+              const reportGroups = [
+                ["爸", "媽", "家長", "老師", "大人"],
+                ["網友", "陌生", "打機", "遊戲"],
+                ["資料", "地址", "電話", "學校", "點數", "禮物", "見面", "秘密", "保密"],
+                ["截圖", "cap圖", "證據", "封鎖", "檢舉", "舉報", "報警", "幫忙", "幫我", "處理", "安全", "求助"]
+              ];
+              const hits = countMatches(t, reportGroups);
+              const hitRisk = hasUnnegated(t, risky) && !hasAny(t, ["叫我保密", "要我保密", "別告訴", "叫我別"]);
+
+              if (detectGiveUp(t) && hits === 0 && !hitRisk) {
+                return makeGiveUpResult(this.giveUpGuide);
+              }
+              if (hitRisk && hits === 0) {
+                return {
+                  advance: true,
+                  score: 0,
+                  feedbackType: "danger",
+                  feedbackTitle: "🚨 千萬不要獨自面對網絡危機！",
+                  npcReply: "小教練提醒你：「把截圖交給家長或老師，清楚講出對方送點數、套資料和約見面的經過，才是最安全的【廣播卡】做法喔！」"
+                };
+              }
+              if (hits >= 3) {
+                return {
+                  advance: true,
+                  score: 2,
+                  feedbackType: "good",
+                  feedbackTitle: "🌟 超級清晰、勇敢又完整的求助匯報！",
+                  npcReply: "爸爸媽媽和老師聽完立刻讚賞你做得非常正確，馬上幫你保存截圖、封鎖並檢舉了那位可疑網友，誇你們是滿分特工隊！🛡️📢"
+                };
+              }
+              if (hits >= 1) {
+                return {
+                  advance: true,
+                  score: 1,
+                  feedbackType: "warn",
+                  feedbackTitle: "👍 勇敢開口求助很棒！（講齊「經過＋截圖＋請大人封鎖檢舉」就滿分）",
+                  npcReply: "家長和老師聽完你的匯報，馬上幫你截圖存證並封鎖對方，成功擋下了一次網絡危機！🛡️"
+                };
+              }
+              return makeOffTopicResult(this.offTopicReply);
+            }
+          }
+        ]
+      }
+    };
+
+    // ================= STATE =================
+    let state = loadState();
+    let currentCaseId = null;
+    let currentRoundIndex = 0; // 0..4 interactive, then Round 6 report
+    let currentRoundRetries = 0;
+    let currentScore = 0;
+    let currentBranch = null;
+    let lastRound5Text = "";
+    let caseGuardWarnings = 0;
+    let isBusy = false;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    let speechBaseText = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { groupName: "", completed: {} };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ================= HOME RENDERING =================
+    const homeView = document.getElementById("home-view");
+    const chatView = document.getElementById("chat-view");
+    const cardsGrid = document.getElementById("cards-grid");
+    const progressPill = document.getElementById("progress-pill");
+    const groupInput = document.getElementById("group-name-input");
+
+    groupInput.value = state.groupName || "";
+    groupInput.addEventListener("input", (e) => {
+      state.groupName = e.target.value.trim();
+      saveState();
+    });
+
+    function renderHome() {
+      const doneCount = Object.keys(state.completed).length;
+      progressPill.textContent = `已完成 ${doneCount} / 3 宗案件`;
+
+      cardsGrid.innerHTML = "";
+      Object.values(CASES).forEach((c) => {
+        const record = state.completed[c.id];
+        const card = document.createElement("article");
+        card.className = `case-card ${c.theme} ${record ? "completed" : ""}`;
+
+        const statusHtml = record
+          ? `<span class="status-badge done">✅ 已完成（${"⭐".repeat(record.stars)}）</span>`
+          : `<span class="status-badge">⏳ 尚未挑戰</span>`;
+
+        const btnLabel = record ? "再挑戰一次 🎙️" : "開始調查案件 🎙️";
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-icon">${c.icon}</div>
+              <div>
+                <span class="card-tag">${c.tag}</span>
+                <h2 class="card-title">${c.title}</h2>
+              </div>
+            </div>
+            <p class="card-desc">${c.desc}</p>
+          </div>
+          <div>
+            <hr class="card-divider" />
+            <div class="card-footer">
+              ${statusHtml}
+              <button class="btn-start" data-case-id="${c.id}">${btnLabel}</button>
+            </div>
+          </div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+
+      document.querySelectorAll(".btn-start").forEach((btn) => {
+        btn.addEventListener("click", () => startCase(btn.dataset.caseId));
+      });
+    }
+
+    // ================= CHAT ENGINE =================
+    const chatMessages = document.getElementById("chat-messages");
+    const chatControls = document.getElementById("chat-controls");
+    const roundPill = document.getElementById("round-pill");
+    const guardPill = document.getElementById("guard-pill");
+    const progressFill = document.getElementById("progress-fill");
+    const chatNpcAvatar = document.getElementById("chat-npc-avatar");
+    const chatNpcName = document.getElementById("chat-npc-name");
+    const chatCaseSubtitle = document.getElementById("chat-case-subtitle");
+
+    function stopRecordingIfActive() {
+      if (recognition && isRecording) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      isRecording = false;
+    }
+
+    function updateGuardPill() {
+      if (caseGuardWarnings > 0) {
+        guardPill.textContent = `⚠️ 禮儀／專注提醒：${caseGuardWarnings}`;
+        guardPill.classList.add("show");
+      } else {
+        guardPill.classList.remove("show");
+      }
+    }
+
+    function startCase(caseId) {
+      stopRecordingIfActive();
+      currentCaseId = caseId;
+      currentRoundIndex = 0;
+      currentRoundRetries = 0;
+      currentScore = 0;
+      currentBranch = null;
+      lastRound5Text = "";
+      caseGuardWarnings = 0;
+      isBusy = false;
+
+      const c = CASES[caseId];
+      chatNpcAvatar.textContent = c.npcAvatar;
+      chatNpcName.textContent = c.npcName;
+      chatCaseSubtitle.textContent = `${c.tag}｜${c.title}`;
+      chatMessages.innerHTML = "";
+      chatControls.innerHTML = "";
+
+      homeView.style.display = "none";
+      chatView.style.display = "flex";
+      updateGuardPill();
+      updateRoundUI(1);
+
+      appendNpcMessage(c.npcAvatar, c.npcName, c.intro);
+      renderRoundControls(false);
+    }
+
+    function updateRoundUI(roundNum) {
+      roundPill.textContent = `第 ${roundNum} / 6 回合`;
+      progressFill.style.width = `${Math.round((roundNum / 6) * 100)}%`;
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      });
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/\n/g, "<br />");
+    }
+
+    function appendStudentMessage(text) {
+      const sender = state.groupName ? `${state.groupName}（我方）` : "我方特工隊";
+      const row = document.createElement("div");
+      row.className = "msg-row student";
+      row.innerHTML = `
+        <div class="msg-avatar">🧑‍💻</div>
+        <div class="msg-content-wrap">
+          <div class="msg-sender">${escapeHtml(sender)}</div>
+          <div class="bubble">${escapeHtml(text)}</div>
+        </div>
+      `;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendNpcMessage(avatar, senderName, text, options = {}) {
+      const row = document.createElement("div");
+      const extraClass = options.isGuard ? "guard" : (options.isCoach ? "coach" : "");
+      row.className = `msg-row npc ${extraClass}`;
+      const tagHtml = options.feedbackTitle
+        ? `<div><span class="feedback-tag ${options.feedbackType || "good"}">${escapeHtml(options.feedbackTitle)}</span></div>`
+        : "";
+      row.innerHTML = `
+        <div class="msg-avatar">${avatar}</div>
+        <div class="msg-content-wrap">
+          <div class="msg-sender">${escapeHtml(senderName)}</div>
+          <div class="bubble">${tagHtml}${escapeHtml(text)}</div>
+        </div>
+      `;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function showTypingIndicator(avatar, senderName) {
+      const row = document.createElement("div");
+      row.className = "msg-row npc";
+      row.id = "typing-indicator";
+      row.innerHTML = `
+        <div class="msg-avatar">${avatar}</div>
+        <div class="msg-content-wrap">
+          <div class="msg-sender">${escapeHtml(senderName)} 正在輸入……</div>
+          <div class="bubble">
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      `;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typing-indicator");
+      if (el) el.remove();
+    }
+
+    function renderRoundControls(autoOpenHint) {
+      stopRecordingIfActive();
+      const c = CASES[currentCaseId];
+      const round = c.rounds[currentRoundIndex];
+      chatControls.innerHTML = "";
+
+      if (!round) {
+        renderFinalRound6();
+        return;
+      }
+
+      const defaultBranch = currentCaseId === "case1" ? "safe" : "refused";
+      const promptText = round.promptByBranch
+        ? round.promptByBranch[currentBranch || defaultBranch]
+        : round.prompt;
+      const hintText = round.hintByBranch
+        ? round.hintByBranch[currentBranch || defaultBranch]
+        : round.hint;
+
+      const micBtnHtml = SpeechRecognition
+        ? `<button type="button" class="btn-mic" id="btn-mic">🎤 按此語音輸入</button>`
+        : "";
+
+      chatControls.innerHTML = `
+        <div class="prompt-header-row">
+          <div class="control-prompt">🗣️ ${escapeHtml(promptText)}</div>
+          <button type="button" class="btn-hint-toggle" id="btn-hint-toggle">${autoOpenHint ? "🔼 收起討論提示" : "💡 需要討論提示？"}</button>
+        </div>
+        <div class="hint-box ${autoOpenHint ? "open" : ""}" id="hint-box">${escapeHtml(hintText)}</div>
+        <div class="voice-compose-box">
+          <div class="dictation-tip-bar">
+            <span>🎙️ <strong>先 2–3 人討論</strong>，再點輸入框用 <strong>iPad 鍵盤 🎤 聽寫鍵</strong>說話（請緊扣本回合問題）</span>
+            <span class="voice-status-msg" id="voice-status-msg"></span>
+          </div>
+          <div class="compose-input-row">
+            <textarea id="voice-textarea" class="compose-textarea" rows="2" maxlength="200" placeholder="點一下這裡，用 iPad 鍵盤 🎤 語音輸入你們小組討論好的回應……"></textarea>
+          </div>
+          <div class="input-warning" id="input-warning"></div>
+          <div class="compose-actions-row">
+            <div class="left-tools">
+              ${micBtnHtml}
+              <button type="button" class="btn-clear" id="btn-clear-text">🧹 清除</button>
+            </div>
+            <button type="button" class="btn-send" id="btn-send-response">傳送回應 ➤</button>
+          </div>
+        </div>
+      `;
+
+      const hintBtn = document.getElementById("btn-hint-toggle");
+      const hintBox = document.getElementById("hint-box");
+      const textarea = document.getElementById("voice-textarea");
+      const clearBtn = document.getElementById("btn-clear-text");
+      const sendBtn = document.getElementById("btn-send-response");
+      const warningEl = document.getElementById("input-warning");
+      const voiceStatusEl = document.getElementById("voice-status-msg");
+      const micBtn = document.getElementById("btn-mic");
+
+      hintBtn.addEventListener("click", () => {
+        const isOpen = hintBox.classList.toggle("open");
+        hintBtn.textContent = isOpen ? "🔼 收起討論提示" : "💡 需要討論提示？";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        stopRecordingIfActive();
+        textarea.value = "";
+        warningEl.classList.remove("show");
+        textarea.focus();
+      });
+
+      textarea.addEventListener("input", () => {
+        if (warningEl.classList.contains("show") && textarea.value.trim().length >= 3) {
+          warningEl.classList.remove("show");
+        }
+      });
+
+      function showInputWarning(msg, clearBox) {
+        warningEl.textContent = msg;
+        warningEl.classList.add("show");
+        textarea.classList.remove("shake");
+        void textarea.offsetWidth;
+        textarea.classList.add("shake");
+        if (clearBox) textarea.value = "";
+        textarea.focus();
+      }
+
+      if (micBtn && SpeechRecognition) {
+        micBtn.addEventListener("click", () => {
+          if (isRecording) {
+            stopRecordingIfActive();
+            micBtn.classList.remove("recording");
+            micBtn.textContent = "🎤 按此語音輸入";
+            voiceStatusEl.textContent = "";
+            return;
+          }
+
+          try {
+            recognition = new SpeechRecognition();
+            recognition.lang = "zh-HK";
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            speechBaseText = textarea.value.trim();
+
+            recognition.onstart = () => {
+              isRecording = true;
+              micBtn.classList.add("recording");
+              micBtn.textContent = "🔴 聆聽中… 按此停止";
+              voiceStatusEl.textContent = "正在收音（廣東話），請開始說話……";
+              warningEl.classList.remove("show");
+            };
+
+            recognition.onresult = (event) => {
+              let transcript = "";
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+              }
+              textarea.value = speechBaseText ? `${speechBaseText} ${transcript}` : transcript;
+            };
+
+            recognition.onerror = () => {
+              isRecording = false;
+              micBtn.classList.remove("recording");
+              micBtn.textContent = "🎤 按此語音輸入";
+              voiceStatusEl.textContent = "請直接點輸入框，按 iPad 鍵盤右下角 🎤 聽寫鍵說話！";
+            };
+
+            recognition.onend = () => {
+              isRecording = false;
+              micBtn.classList.remove("recording");
+              micBtn.textContent = "🎤 按此語音輸入";
+              if (voiceStatusEl.textContent.includes("正在收音")) {
+                voiceStatusEl.textContent = "✅ 已轉成文字，請檢查錯字後按「傳送回應」！";
+              }
+            };
+
+            recognition.start();
+          } catch (err) {
+            voiceStatusEl.textContent = "請直接點輸入框，按 iPad 鍵盤右下角 🎤 聽寫鍵說話！";
+          }
+        });
+      }
+
+      const submitResponse = () => {
+        if (isBusy) return;
+        stopRecordingIfActive();
+        const val = textarea.value.trim();
+
+        // LAYER 1: Profanity Filter (NEVER advances round, NEVER displays swear words in chat!)
+        if (detectProfanity(val)) {
+          caseGuardWarnings += 1;
+          updateGuardPill();
+          showInputWarning(
+            "🚫 系統偵測到不當或粗俗字眼，訊息已被自動攔截！網絡世界同樣要尊重他人、保持禮貌，請重新與組員整理友善的回應。（提醒次數會記錄於畫面供老師查閱）",
+            true
+          );
+          appendNpcMessage(
+            "🛡️",
+            "資訊素養小教練",
+            "請注意網絡禮儀喔！剛才的輸入包含不當字眼，系統已攔截且不會進入下一回合。請 2–3 人整理有禮貌的回應後再試一次。",
+            { isGuard: true, feedbackType: "danger", feedbackTitle: "🚫 網絡禮儀提醒（不推進回合）" }
+          );
+          return;
+        }
+
+        // LAYER 2: Spam / Gibberish / 676767 Filter (NEVER advances round!)
+        const spamCheck = detectSpamOrGibberish(val);
+        if (spamCheck.isSpam) {
+          caseGuardWarnings += 1;
+          updateGuardPill();
+          showInputWarning(`⚠️ ${spamCheck.reason}`, true);
+          return;
+        }
+
+        handleRoundSubmit(val, round);
+      };
+
+      sendBtn.addEventListener("click", submitResponse);
+      textarea.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          submitResponse();
+        }
+      });
+    }
+
+    function handleRoundSubmit(text, round) {
+      isBusy = true;
+      const c = CASES[currentCaseId];
+      appendStudentMessage(text);
+
+      const res = round.evaluate(text, currentBranch);
+
+      chatControls.innerHTML = `<div class="control-prompt" style="text-align:center; color:#64748b;">正在分析你們小組的討論回應……</div>`;
+      showTypingIndicator(res.isCoach ? "🛡️" : c.npcAvatar, res.isCoach ? "資訊素養小教練" : c.npcName);
+
+      setTimeout(() => {
+        removeTypingIndicator();
+
+        if (!res.advance) {
+          currentRoundRetries += 1;
+
+          if (currentRoundRetries >= 3) {
+            appendNpcMessage("🛡️", "資訊素養小教練", round.fallbackUnlock, {
+              isCoach: true,
+              feedbackType: "info",
+              feedbackTitle: "💡 已提示多次，小教練帶你整理重點並繼續！"
+            });
+            currentRoundIndex += 1;
+            currentRoundRetries = 0;
+            updateRoundUI(Math.min(currentRoundIndex + 1, 6));
+            isBusy = false;
+            renderRoundControls(false);
+            return;
+          }
+
+          const retryNote = currentRoundRetries === 1
+            ? "\n\n（💡 已為你們自動打開下方的「討論提示」，請討論後重新作答，成功回應即可進入下一回合！）"
+            : "\n\n（💡 最後一次重試機會：請緊扣下方黃色提示框的關鍵字討論後作答喔！）";
+
+          appendNpcMessage(
+            res.isCoach ? "🛡️" : c.npcAvatar,
+            res.isCoach ? "資訊素養小教練" : c.npcName,
+            res.npcReply + retryNote,
+            {
+              isCoach: res.isCoach,
+              feedbackType: res.feedbackType,
+              feedbackTitle: `${res.feedbackTitle}（停留本回合重答）`
+            }
+          );
+
+          isBusy = false;
+          renderRoundControls(true);
+          return;
+        }
+
+        currentScore += res.score;
+        if (res.branch) currentBranch = res.branch;
+        if (currentRoundIndex === 4) lastRound5Text = text;
+
+        appendNpcMessage(c.npcAvatar, c.npcName, res.npcReply, {
+          feedbackType: res.feedbackType,
+          feedbackTitle: res.feedbackTitle
+        });
+
+        currentRoundIndex += 1;
+        currentRoundRetries = 0;
+        updateRoundUI(Math.min(currentRoundIndex + 1, 6));
+        isBusy = false;
+        renderRoundControls(false);
+      }, 600);
+    }
+
+    function renderFinalRound6() {
+      const c = CASES[currentCaseId];
+      let stars = 5;
+      let rankTitle = "🏆 五星金盾特工（完美破案！）";
+      let summaryText = "你們小組討論得非常深入！面對不良網站、惡意留言或陌生網友陷阱時都能冷靜說出有理有據的回應，完全掌握資訊素養核心技巧！";
+
+      if (currentScore >= 9) {
+        stars = 5;
+      } else if (currentScore >= 7) {
+        stars = 4;
+        rankTitle = "🥇 四星守護特工（表現優秀！）";
+        summaryText = "你們小組大部分回應都很準確！只需在個別細節上再補充具體自保步驟，就能 100% 避開所有網絡陷阱！";
+      } else if (currentScore >= 5) {
+        stars = 3;
+        rankTitle = "🥈 三星見習特工（成功脫險！）";
+        summaryText = "過程中雖然有幾步差點中計，但你們最後成功保護了自己！記得把下方「防身錦囊」記牢喔！";
+      } else {
+        stars = 2;
+        rankTitle = "⚠️ 危機警示（建議再討論挑戰一次！）";
+        summaryText = "這個個案裏有不少隱藏的網絡陷阱，你們今次不小心落入了危機！快看看下方「防身錦囊」，再討論挑戰一次爭取五星吧！";
+      }
+
+      const prev = state.completed[c.id];
+      if (!prev || stars >= prev.stars) {
+        state.completed[c.id] = { stars, score: currentScore };
+        saveState();
+      }
+
+      const row = document.createElement("div");
+      row.className = "msg-row system-card";
+      const takeawaysHtml = c.takeaways.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      const recapHtml = lastRound5Text
+        ? `<div class="quote-recap"><strong>🎙️ 本組最終實戰回應紀錄：</strong><br />「${escapeHtml(lastRound5Text)}」</div>`
+        : "";
+      const disciplineHtml = caseGuardWarnings > 0
+        ? `<div class="discipline-note">⚠️ 網絡禮儀與專注紀錄：本案曾觸發 ${caseGuardWarnings} 次不當字眼或洗版提醒，請提醒自己在真實上網時也要保持尊重與專注喔！</div>`
+        : "";
+
+      row.innerHTML = `
+        <div class="result-card">
+          <div class="result-header">
+            <div class="result-badge">【第 6 / 6 回合・結案報告】<br />${rankTitle}</div>
+            <div class="stars-box">${"⭐".repeat(stars)}${"☆".repeat(5 - stars)}</div>
+          </div>
+          <p class="result-summary-text">${summaryText}</p>
+          ${disciplineHtml}
+          ${recapHtml}
+          <div class="takeaway-box">
+            <h4>🛡️ 本案必記防身錦囊（可作延伸工作紙素材）</h4>
+            <ul class="takeaway-list">${takeawaysHtml}</ul>
+          </div>
+          <div class="result-btns">
+            <button class="btn-primary-pill" id="btn-finish-home">← 返回主頁挑戰下一個案</button>
+            <button class="btn-secondary-pill" id="btn-retry-case">🔄 重新討論玩一次</button>
+          </div>
+        </div>
+      `;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+
+      chatControls.innerHTML = `
+        <div class="control-prompt" style="text-align:center; color:#15803d;">
+          🎉 本案 6 回合語音討論任務已完成！請記下防身錦囊，或返回主頁選擇其他案件。
+        </div>
+      `;
+
+      document.getElementById("btn-finish-home").addEventListener("click", goHome);
+      document.getElementById("btn-retry-case").addEventListener("click", () => startCase(currentCaseId));
+    }
+
+    function goHome() {
+      stopRecordingIfActive();
+      chatView.style.display = "none";
+      homeView.style.display = "block";
+      renderHome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("btn-back-home").addEventListener("click", goHome);
+
+    // ================= NOTEBOOK MODAL & RESET =================
+    const modal = document.getElementById("notebook-modal");
+    const notebookBody = document.getElementById("notebook-body");
+
+    document.getElementById("btn-open-notebook").addEventListener("click", () => {
+      notebookBody.innerHTML = "";
+      Object.values(CASES).forEach((c) => {
+        const rec = state.completed[c.id];
+        const div = document.createElement("div");
+        if (rec) {
+          div.className = "notebook-item";
+          div.innerHTML = `
+            <h4>${c.icon} ${c.tag}：${c.title}（${"⭐".repeat(rec.stars)}）</h4>
+            <ul>${c.takeaways.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+          `;
+        } else {
+          div.className = "notebook-item locked";
+          div.innerHTML = `<h4>🔒 ${c.tag}：${c.title}</h4><div>完成這宗案件的 6 回合語音討論後即可解鎖防身錦囊！</div>`;
+        }
+        notebookBody.appendChild(div);
+      });
+      modal.classList.add("open");
+    });
+
+    document.getElementById("btn-close-notebook").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (confirm("確定要清除這部 iPad 的所有挑戰進度與組別名稱嗎？（適合交給下一班前使用）")) {
+        state = { groupName: "", completed: {} };
+        saveState();
+        groupInput.value = "";
+        renderHome();
+      }
+    });
+
+    // Init
+    renderHome();
+  </script>
+</body>
+</html>
